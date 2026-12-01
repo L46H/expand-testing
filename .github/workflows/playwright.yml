@@ -1,6 +1,6 @@
-
 name: Playwright Tests
 
+# Trigger the workflow on pushes and pull requests targeting main or master.
 on:
   push:
     branches: [main, master]
@@ -12,8 +12,10 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
+      # Check out the repository code.
       - uses: actions/checkout@v4
 
+      # Set up the latest LTS version of Node.js and cache npm dependencies.
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
@@ -22,14 +24,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Run TypeScript, ESLint and Prettier checks.
       - name: Run quality checks
         run: npm run quality
 
   api:
+    # Run API tests only after quality checks pass.
     needs: quality
     timeout-minutes: 60
     runs-on: ubuntu-24.04
 
+    # Enable CI-specific Playwright configuration.
     env:
       CI: true
 
@@ -44,11 +49,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Load BASE_URL from GitHub Actions secrets.
       - name: Run API tests
         env:
           BASE_URL: ${{ secrets.BASE_URL }}
         run: npm run test:api
 
+      # Upload the HTML report even if tests fail.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -57,10 +64,12 @@ jobs:
           retention-days: 30
 
   ui:
+    # Run UI tests only after quality checks pass.
     needs: quality
     timeout-minutes: 60
     runs-on: ubuntu-24.04
 
+    # Enable CI-specific Playwright configuration.
     env:
       CI: true
 
@@ -75,14 +84,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Install Chromium and its required system dependencies.
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      # Load BASE_URL from GitHub Actions secrets.
       - name: Run UI tests
         env:
           BASE_URL: ${{ secrets.BASE_URL }}
         run: npm run test:ui
 
+      # Upload the HTML report even if tests fail.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
