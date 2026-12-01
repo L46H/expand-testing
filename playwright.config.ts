@@ -15,9 +15,16 @@ export default defineConfig({
   expect: {
     timeout: 15_000
   },
+
+  // Allow parallel execution of tests within the same file.
   fullyParallel: true,
+
+  // Prevent accidental use of test.only() in CI.
   forbidOnly: !!process.env.CI,
+
   retries: process.env.CI ? 2 : 0,
+
+  // Limit resource usage in CI by running tests sequentially.
   workers: process.env.CI ? 1 : undefined,
 
   reporter: process.env.CI
@@ -26,6 +33,8 @@ export default defineConfig({
 
   use: {
     baseURL,
+
+    // Record a trace on the first retry for debugging failed tests.
     trace: 'on-first-retry'
   },
 
